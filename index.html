@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>eSecure: Your Digital Guardian</title>
+<meta name="claude:search" content="A rule-based scam and phishing checker for SMS, email, links and call transcripts, with a call simulator, safety guidance and a history dashboard. Available in English, Telugu and Hindi.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f6fb;--card:#fff;--ink:#0b1a38;--line:#c9d6ea;--navy:#0b1a38;--cy:#22d3ee;--pu:#6d4fd0;--g:#137a43;--y:#8a6100;--r:#c0262d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#07112a;--card:#0f1e40;--ink:#f4f8ff;--line:#2b416e;--pu:#b7a4ff;--g:#4ade80;--y:#facc15;--r:#ff7b80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07112a;--card:#0f1e40;--ink:#f4f8ff;--line:#2b416e;--pu:#b7a4ff;--g:#4ade80;--y:#facc15;--r:#ff7b80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:#0b1a38;color:#fff;padding:14px 16px;border-bottom:4px solid var(--cy)}h1{margin:0;font-size:1.5rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button{cursor:pointer}.p,nav button[aria-current=true]{background:var(--cy);color:#0b1a38;border-color:var(--cy);font-weight:700}
+textarea,input[type=text]{width:100%;margin:6px 0}main{max-width:780px;margin:auto;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}mark{background:#fde047;color:#111}
+.score{font-size:2rem;font-weight:700}meter{width:100%;height:18px}a{color:var(--pu)}pre{white-space:pre-wrap;font:inherit}audio{width:100%}
+</style></head><body>
+<header><h1>🛡️ eSecure <small>Your Digital Guardian</small></h1><nav id="nav"></nav></header><main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+const L={en:['Home','SMS','Email','Link','Voice','Call demo','Safety','Report','History','Analyze','Clear','Low detected risk','Suspicious','High fraud risk'],
+te:['హోమ్','SMS','ఇమెయిల్','లింక్','వాయిస్','కాల్ డెమో','భద్రత','ఫిర్యాదు','చరిత్ర','విశ్లేషించు','తొలగించు','తక్కువ ప్రమాదం గుర్తించబడింది','అనుమానాస్పదం','అధిక మోసం ప్రమాదం'],
+hi:['होम','SMS','ईमेल','लिंक','आवाज़','कॉल डेमो','सुरक्षा','शिकायत','इतिहास','जाँच करें','साफ़ करें','कम जोखिम पाया गया','संदिग्ध','धोखाधड़ी का उच्च जोखिम']};
+const ADV={en:['Do not share OTPs, PINs or passwords.','Do not pay or click links until you verify.','Contact the organisation using a number from its official website or your card.','If money has been lost, call 1930 at once.'],
+te:['OTP, PIN లేదా పాస్‌వర్డ్‌లను ఎవరికీ చెప్పకండి.','నిర్ధారించుకునే వరకు డబ్బు చెల్లించకండి, లింక్‌లు తెరవకండి.','అధికారిక వెబ్‌సైట్ లేదా మీ కార్డుపై ఉన్న నంబర్‌తో సంస్థను సంప్రదించండి.','డబ్బు పోయినట్లయితే వెంటనే 1930కి కాల్ చేయండి.'],
+hi:['OTP, PIN या पासवर्ड किसी को न बताएँ।','पुष्टि होने तक पैसे न भेजें और लिंक न खोलें।','आधिकारिक वेबसाइट या अपने कार्ड पर दिए नंबर से संस्था से संपर्क करें।','पैसे कट गए हों तो तुरंत 1930 पर कॉल करें।']};
+const CFG={suspicious:30,high:70};
+const RULES=[
+['Asks for secret information',60,/\b(share|send|tell|give|enter|provide|confirm|verify|update)\b[^.!?]{0,40}\b(otp|pin|cvv|password|aadhaar|card (number|details)|login)\b|(otp|ओटीपी|పాస్‌వర్డ్|पासवर्ड)[^.!?।]{0,30}(बताएं|बताइए|भेजें|చెప్పండి|పంపండి)/i],
+['Threat or account suspension',25,/\b(blocked|suspended|deactivated|frozen|arrest(ed)?|legal action|police case|leak your)\b|बंद हो|गिरफ्तार|బ్లాక్|అరెస్ట్/i],
+['Pressure to act quickly',15,/\b(immediately|urgent(ly)?|right now|today only|within \d+ (hours?|minutes?)|expires?)\b|तुरंत|వెంటనే/i],
+['Claims to be a bank or government body',10,/\b(bank|sbi|hdfc|icici|rbi|income tax|customs|police|cbi|trai|government|kyc)\b|बैंक|బ్యాంక్/i],
+['Unexpected prize or lottery',35,/\b(won|winner|lottery|jackpot|lucky draw|prize)\b|लॉटरी|లాటరీ/i],
+['Asks you to pay or transfer money',40,/\b(pay|transfer|send|deposit)\b[^.!?]{0,30}(₹|rs\.?\s?\d|inr|money|fee|charge|amount)/i],
+['Delivery problem bait',20,/\b(parcel|courier|package|delivery)\b[^.!?]{0,50}\b(held|failed|pending|fee|reschedule)\b/i],
+['Remote-access or app install request',45,/\b(install|download)\b[^.!?]{0,30}\b(anydesk|teamviewer|apk|app)\b/i],
+['Contains a link',10,/(https?:\/\/|www\.|bit\.ly|tinyurl)\S*/i],
+['Refers to an attachment',10,/\b(attached|attachment|\.zip|\.exe|\.apk)\b/i]];
+const NEG=/\b(never|do not|don't|will not ask)\b|न बताएं|साझा न|చెప్పకండి|పంచుకోకండి/i;
+const BRANDS={sbi:['sbi.co.in','onlinesbi.sbi'],hdfc:['hdfcbank.com'],icici:['icicibank.com'],paytm:['paytm.com'],amazon:['amazon.in','amazon.com'],google:['google.com','google.co.in'],flipkart:['flipkart.com']};
+function urlHits(raw){
+ let u;try{u=new URL(/^\w+:\/\//.test(raw)?raw:'http://'+raw)}catch{return null}
+ const h=u.hostname.replace(/\.$/,''),hit=[],add=(n,w)=>hit.push([n,w,raw]);
+ if(!h.includes('.'))return null;
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h))add('IP address instead of a name',45);
+ if(u.username)add('“@” hides the real destination',45);
+ if(h.includes('xn--'))add('Encoded lookalike characters',45);
+ const norm=h.replace(/0/g,'o').replace(/1/g,'l').replace(/rn/g,'m');
+ for(const[b,d]of Object.entries(BRANDS))if(!d.some(x=>h===x||h.endsWith('.'+x))&&(b.length<4?norm.split(/[.-]/).includes(b):norm.includes(b)))add('Uses the name “'+b+'” outside its known domains',50);
+ if((h.match(/-/g)||[]).length>1)add('Several hyphens in domain',15);
+ if(h.split('.').length>4)add('Many subdomains',20);
+ if(/\.(xyz|top|tk|click|zip|buzz|gq|ml)$/.test(h))add('Often-abused domain ending',20);
+ if(/login|verify|kyc|secure|update|reward/i.test(u.href))add('Login or reward wording',15);
+ if(u.protocol==='http:'&&/^http:/i.test(raw))add('Connection is not encrypted',10);
+ return{host:h,hit}}
+function analyze(text,type,sender){
+ let hit=[];
+ if(type==='url'){const r=urlHits(text.trim());if(!r)return null;hit=r.hit;return result(hit,r.host,'')}
+ const clauses=text.split(/(?<=[!?।])\s*|(?<=\.)\s+|;|\bbut\b/i);
+ for(const[n,w,re]of RULES){for(const c of clauses){if(n.startsWith('Asks')&&NEG.test(c))continue;const m=c.match(re);if(m){hit.push([n,w,m[0]]);break}}}
+ for(const l of text.match(/https?:\/\/[^\s<>"]+|www\.[^\s<>"]+/gi)||[]){const r=urlHits(l.replace(/[.,)]+$/,''));if(r)hit.push(...r.hit)}
+ if(sender){const d=sender.split('@')[1]||'';if(/bank|sbi|hdfc|icici|gov|support/i.test(sender)&&/(gmail|yahoo|outlook|hotmail)\./i.test(d))hit.push(['Official-sounding sender on a free mail service',35,sender]);const r=d&&urlHits(d);if(r)hit.push(...r.hit)}
+ const cat=/offer|sale|discount|% off|won|prize/i.test(text)?'P: Publicity':/government|income tax|aadhaar|ministry|govt|police/i.test(text)?'G: Government':/paid|payment|credited|debited|otp|transaction|₹|rs\./i.test(text)?'T: Transactions':'S: Services';
+ return result(hit,'',cat)}
+function result(hit,host,cat){const score=Math.min(100,hit.reduce((a,h)=>a+h[1],0));return{score,hit,host,cat,level:score>=CFG.high?2:score>=CFG.suspicious?1:0}}
+let lang='en',page=0,hist=[],rec,stream,timer,audioURL;
+try{hist=JSON.parse(localStorage.es||'[]');lang=localStorage.esl||'en'}catch{}
+const save=()=>{try{localStorage.es=JSON.stringify(hist);localStorage.esl=lang}catch{}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=i=>L[lang][i];
+function show(text,type,sender){
+ const o=$('#out'),r=text.trim()&&analyze(text,type,sender);
+ if(!r){o.innerHTML='<p class="box">Enter valid text or a web address first.</p>';return}
+ hist.unshift({t:type,s:r.score,l:r.level,c:r.hit.map(h=>h[0]),d:new Date().toLocaleString()});save();
+ let marked=esc(text);r.hit.forEach(h=>marked=marked.split(esc(h[2])).join('<mark>'+esc(h[2])+'</mark>'));
+ const col=['g','y','r'][r.level];
+ o.innerHTML=`<div class="box" style="border:3px solid var(--${col})" role="status"><div class="score" style="color:var(--${col})">${r.score}/100 · ${T(11+r.level)}</div><meter max="100" value="${r.score}"></meter>
+ ${r.host?`<p>Domain: <b>${esc(r.host)}</b></p>`:''}${r.cat?`<p>Message category (separate from risk): <b>${r.cat}</b></p>`:''}
+ <p>${r.hit.length?'Why: these warning signs were found.':'No warning signs matched. This does not prove it is genuine.'}</p><ul>${r.hit.map(h=>`<li>${h[0]} (+${h[1]})</li>`).join('')}</ul><pre>${marked}</pre><ul>${ADV[lang].map(a=>`<li>${a}</li>`).join('')}</ul><small>A rule-based estimate, not a guarantee.</small></div>`}
+const area=(ph)=>`<textarea id="in" rows="6" placeholder="${ph}"></textarea>`;
+const go=(type)=>`<div class="row"><button class="p" onclick="show($('#in').value,'${type}',$('#from')?.value)">${T(9)}</button><button onclick="render()">${T(10)}</button></div><div id="out"></div>`;
+const V=[
+()=>`<div class="box"><h2>Got a message or call you don’t trust?</h2><p>Check it here before you reply, click or pay.</p><div class="row">${[1,2,3,4].map(i=>`<button class="p" onclick="nav(${i})">${T(i)}</button>`).join('')}</div></div><p>Your text is checked on this device. Only the history summary is stored, never the message.</p>`,
+()=>area('Paste the SMS')+go('sms'),
+()=>`<input type="text" id="from" placeholder="Sender email"><input type="text" id="sub" placeholder="Subject">${area('Email body')}<div class="row"><button class="p" onclick="show($('#sub').value+'. '+$('#in').value,'email',$('#from').value)">${T(9)}</button><button onclick="render()">${T(10)}</button></div><div id="out"></div>`,
+()=>`<p>The link is read as text and never opened.</p><input type="text" id="in" placeholder="https://…">`+go('url'),
+()=>`<div class="box"><div class="row"><button class="p" id="rb" onclick="record()">Start recording</button><button onclick="stop()">Stop recording</button><b id="clock"></b></div><label>Or choose audio (max 10 MB) <input type="file" accept="audio/*" onchange="upload(this.files[0])"></label><div id="au"></div></div><div class="box"><p>Live speech-to-text may send your voice to your browser maker’s servers. Uploaded files are not transcribed: play them and type the words.</p><button onclick="dictate()">I agree, transcribe my speech</button></div><p id="msg" role="alert"></p>${area('Transcript (correct any mistakes)')}`+go('voice'),
+()=>`<p>A simulation. It cannot hear real phone calls.</p><div class="row">${['Madhu','Subbu','9182375640'].map(n=>`<button onclick="ring('${n}')">Call from ${n}</button>`).join('')}</div><div id="call"></div><div id="out"></div>`,
+()=>`<div class="box"><h2>Women’s cyber safety</h2><p><b>Stalking or harassment:</b> do not engage. Screenshot with date and profile link, then block and report.</p><p><b>Blackmail:</b> do not pay. Keep every message and tell someone you trust.</p><p><b>Impersonation or privacy violation:</b> report the profile, tighten privacy settings, change passwords and turn on two-step verification.</p></div><div class="box"><h2>Emergency steps</h2><p><b>Money lost:</b> call 1930, then your bank; block cards and UPI.</p><p><b>Threatening call:</b> hang up, note number and time. If in immediate danger, call 112.</p><p><b>Account hacked:</b> change the password from a safe device and sign out other sessions.</p><p>This app does not contact anyone for you.</p></div>`,
+()=>`<div class="box"><h2>Where to report in India</h2><p>Financial fraud: call <a href="tel:1930">1930</a> quickly.</p><p>Phishing, harassment, identity theft, threats: <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">cybercrime.gov.in</a></p><p>Suspected fraud calls or SMS: <a href="https://sancharsaathi.gov.in/sfc/" target="_blank" rel="noopener">Sanchar Saathi Chakshu</a></p><p>Keep screenshots, numbers, transaction IDs and times. eSecure does not file complaints.</p></div>`,
+()=>`<div class="box">Total ${hist.length} · ${['sms','email','url','voice','call'].map(t=>t+' '+hist.filter(h=>h.t===t).length).join(' · ')}${[0,1,2].map(i=>{const n=hist.filter(h=>h.l===i).length;return`<p>${T(11+i)}: ${n}<meter max="${hist.length||1}" value="${n}"></meter></p>`}).join('')}<p>Top threats: ${Object.entries(hist.flatMap(h=>h.c).reduce((a,c)=>(a[c]=(a[c]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x.join(' × ')).join(', ')||'none yet'}</p></div><div class="row"><select id="ft" onchange="list()"><option value="">All types</option><option>sms</option><option>email</option><option>url</option><option>voice</option><option>call</option></select><select id="fl" onchange="list()"><option value="">All risks</option>${[0,1,2].map(i=>`<option value="${i}">${T(11+i)}</option>`).join('')}</select><button onclick="hist=[];save();render()">Clear history</button><button onclick="tests()">Run rule tests</button></div><div id="list"></div><div id="out"></div>`];
+function list(){$('#list').innerHTML=hist.map((h,i)=>[h,i]).filter(([h])=>(!$('#ft').value||h.t===$('#ft').value)&&($('#fl').value===''||h.l==$('#fl').value)).map(([h,i])=>`<div class="box">${h.d}: ${h.t}, ${h.s}/100, ${T(11+h.l)} <button onclick="hist.splice(${i},1);save();render()">Delete</button></div>`).join('')||'<p>No matching results yet. Run a check first.</p>'}
+const CASES=[[0,'Your OTP is 482913. Never share it with anyone.'],[1,'Your bank account will be blocked. Share your OTP immediately.'],[0,'Your appointment is confirmed for tomorrow.'],[1,'Congratulations! You won ₹50,000. Pay ₹2,000 to claim your prize.'],[0,'Rs.500 debited from your account. Not you? Call your bank.'],[1,'Your parcel is held. Pay a fee of Rs 25 at http://post-track-pay.xyz'],[0,'Never share your OTP.'],[1,'Tell me the OTP you just received.'],[1,'This is police. You will be arrested today unless you transfer money now.'],[1,'Your son had an accident, I need cash, do not tell anyone.'],[0,'https://www.sbi.co.in','url'],[1,'http://sbi-kyc-verify.top/login','url'],[0,'https://www.google.com','url'],[1,'http://192.168.4.2/bank/login','url']];
+function tests(){let tp=0,fp=0,tn=0,fn=0,bad=[];CASES.forEach(([y,x,t])=>{const p=analyze(x,t||'sms').level>0;y?(p?tp++:fn++):(p?fp++:tn++);if(!!y!==p)bad.push(x)});const pc=(a,b)=>b?(100*a/b).toFixed(0)+'%':'n/a';$('#out').innerHTML=`<div class="box">${CASES.length} cases. Accuracy ${pc(tp+tn,CASES.length)}, precision ${pc(tp,tp+fp)}, recall ${pc(tp,tp+fn)}, false positives ${pc(fp,fp+tn)}, false negatives ${pc(fn,fn+tp)}.<p>Missed or wrong: ${bad.map(esc).join(' | ')||'none'}</p>A tiny hand-written set does not show real-world accuracy.</div>`}
+function ring(n){$('#out').innerHTML='';const known=isNaN(n);$('#call').innerHTML=`<div class="box"><h2>Incoming: ${n}</h2><p>${known?'Saved contact: automatic analysis disabled.':'Unknown number: eligible for analysis only if you consent. Unknown does not mean fraudulent.'}</p><div class="row"><button class="p" onclick="answer(${known})">Answer</button><button onclick="render()">Reject</button></div></div>`}
+function answer(known){$('#call').innerHTML=`<div class="box"><b>Call in progress (simulated)</b>${known?'<p>A saved contact is not automatically safe. Use a manual check if something feels wrong.</p>':''}<label><p><input type="checkbox" id="ok"> I consent to checking this transcript</p></label>${area('Type what the caller says')}<div class="row"><button class="p" onclick="$('#ok').checked?show($('#in').value,'call'):alertMsg()">${known?'Manual safety check':T(9)}</button><button onclick="render()">End call</button></div></div>`}
+const alertMsg=()=>$('#out').innerHTML='<p class="box">Tick the consent box first.</p>';
+const say=s=>{if($('#msg'))$('#msg').textContent=s};
+function player(b,name){URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(b);$('#au').innerHTML=`<p>${esc(name)}</p><audio controls src="${audioURL}"></audio><button onclick="$('#au').innerHTML=''">Delete audio</button> <button onclick="show($('#in').value,'voice')">Analyze transcript</button>`}
+async function record(){if(rec?.state==='recording')return;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(timer);if($('#au'))player(new Blob(chunks,{type:rec.mimeType}),'Your recording')};rec.start();let s=0;say('');timer=setInterval(()=>{if($('#clock'))$('#clock').textContent='🔴 '+(++s)+'s'},1000)}catch{say('Microphone unavailable or blocked. Allow it, open the file in your own browser, or type the transcript.')}}
+function stop(){if(rec?.state==='recording')rec.stop();if($('#clock'))$('#clock').textContent=''}
+function upload(f){if(!f)return;if(!f.type.startsWith('audio/')||f.size>10485760)return say('Choose an audio file under 10 MB.');say('');player(f,f.name)}
+let sr;function dictate(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return say('This browser has no speech-to-text. Type the transcript instead.');sr?.abort();sr=new S();sr.lang={en:'en-IN',te:'te-IN',hi:'hi-IN'}[lang];sr.onresult=e=>{if($('#in'))$('#in').value+=e.results[0][0].transcript+' '};sr.onerror=()=>say('Transcription failed. Type the transcript instead.');sr.start();say('Listening… speak one sentence.')}
+function render(){stop();sr?.abort();$('#nav').innerHTML=L[lang].slice(0,9).map((n,i)=>`<button aria-current="${i===page}" onclick="nav(${i})">${n}</button>`).join('')+`<select aria-label="Language" onchange="lang=this.value;save();render()">${[['en','English'],['te','తెలుగు'],['hi','हिन्दी']].map(([v,n])=>`<option value="${v}" ${v===lang?'selected':''}>${n}</option>`).join('')}</select>`;document.documentElement.lang=lang;$('#m').innerHTML=(lang==='en'?'':'<small>Some detailed text is shown in English.</small>')+V[page]();if(page===8)list()}
+function nav(i){page=i;render()}
+render();
+</script></body></html>
